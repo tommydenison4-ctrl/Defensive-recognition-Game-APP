@@ -3213,8 +3213,20 @@ function loadSnap(){
   syncPlacementPanel();
 
   let began=false;
+  const activeGame=game,activeIndex=game.index;
+  const sameSnap=()=>game===activeGame&&game.index===activeIndex&&img.parentNode===w&&!game.done;
+  const failed=()=>{
+    if(!sameSnap()||began||w.querySelector('.retryFilm'))return;
+    $('timer').textContent='NO FILM';
+    $('pickStatus').textContent='Film did not load. This rep has not been scored.';
+    const retry=document.createElement('button');
+    retry.type='button';retry.textContent='Retry Film';retry.className='retryFilm btn primary';
+    retry.style.cssText='position:absolute;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%)';
+    retry.onclick=(event)=>{event.stopPropagation();if(sameSnap())loadSnap()};
+    w.appendChild(retry);
+  };
   const begin=()=>{
-    if(began||game.done||game.items[game.index]!==q)return;began=true;
+    if(began||!sameSnap())return;began=true;
     game.startedAt=performance.now();
     game.phase='intro';showSnapIntro('practiceSnapIntro',q);
     $('pickStatus').textContent='Read play call';$('timer').textContent='READY';
@@ -3251,7 +3263,17 @@ function loadSnap(){
     game.timerId=setInterval(tick,40);
   };
 
-  if(img.complete)begin(); else {img.onload=begin;img.onerror=begin;}
+  $('timer').textContent='LOADING';
+  $('timer').classList.remove('low');
+  $('pickStatus').textContent='Loading film';
+  img.onload=()=>img.naturalWidth?begin():failed();
+  img.onerror=failed;
+  if(img.complete)(img.naturalWidth?begin:failed)();
+  const next=game.items[game.index+1];
+  const currentSrc=q.erasedImage||q.image;
+  for(const url of new Set([q.image,next?.erasedImage||next?.image].filter(url=>url&&url!==currentSrc))){
+    const preload=new Image();preload.src=url;
+  }
   renderLive();
 }
 
