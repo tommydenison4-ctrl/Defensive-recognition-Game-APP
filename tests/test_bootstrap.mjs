@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=html.indexOf('const $=id=>');
+assert.ok(start>=0);
+const entry=html.slice(start,html.indexOf('</script>',start));
+const fixture="const nodes=new Map();const mk=()=>({value:'',classList:{add(){},remove(){},toggle(){},contains(){return false}},style:{setProperty(){}},dataset:{},options:[],querySelector(){return mk()},querySelectorAll(){return []},addEventListener(){},setAttribute(){},removeAttribute(){},appendChild(){},replaceChildren(){}});const document={getElementById(id){if(!nodes.has(id))nodes.set(id,mk());return nodes.get(id)},createElement:mk,querySelector:mk,querySelectorAll:()=>[],addEventListener(){},body:mk(),documentElement:mk(),title:'Test'};const location={href:'https://example.test/',pathname:'/',search:'',hash:''};const localStorage={getItem(){return null},setItem(){},removeItem(){}};const sessionStorage=localStorage;const window={supabase:{createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}}}}},addEventListener(){},location,matchMedia:()=>({matches:false})};const navigator={userAgent:''};const history={replaceState(){}};const setTimeout=()=>{};const clearTimeout=()=>{};const URLSearchParams=class{get(){return null}has(){return false}};";
+const bootstrap=new Function('return async()=>{'+fixture+entry+'\nawait Promise.resolve();return [questions.length,PLAY_CALL_SECONDS,LOOK_SECONDS,ANSWER_SECONDS,TOTAL_TIMED_SECONDS]}')();
+assert.deepEqual(await bootstrap(),[0,3,3,7.5,13.5]);
+console.log('Defensive startup executes with signed-out stub and initialized timing/state');
