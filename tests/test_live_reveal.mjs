@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const a=html.indexOf('function revealLivePlayerSnap(');
+const b=html.indexOf('function showLivePlayerBoard(',a);
+assert.ok(a>=0&&b>a);
+const fixture=`const nodes={};const $=i=>nodes[i]??={classList:{add(){},remove(){}}};let frames=[],boards=0;const hideSnapIntro=()=>{},hideLookOverlay=()=>{},livePlayerTimer=null,renderRevealFrame=(w,q,score,erased)=>frames.push(erased),showLivePlayerBoard=()=>boards++;let livePlayerState={roundToken:'A',question:{},placedScore:{correct:4,total:4},points:1000};`;
+const sequence=`revealLivePlayerSnap({roundToken:'A'});
+const first=[boards,livePlayerState.locked];
+$('liveRevealToggle').onclick();
+revealLivePlayerSnap({roundToken:'A'});
+$('liveRevealContinue').onclick();
+livePlayerState={roundToken:'B'};$('liveRevealContinue').onclick();
+return [first,frames,boards];`;
+assert.deepEqual(new Function(fixture+html.slice(a,b)+sequence)(),[[0,true],[false,true],1]);
+console.log('Live reveal remains visible, supports angle comparison, and avoids stale round actions.');
